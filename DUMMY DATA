@@ -1,35 +1,35 @@
 USE campus_loan_db;
 
--- 1. Equipment Types (IDs 1..5)
-INSERT INTO EQUIPMENT_TYPE (TypeName, StandardLoanDays) VALUES
-('Laptop', 7),
-('Projector', 3),
-('Camera', 5),
-('Drawing Tablet', 5),
-('Microphone', 2);
+-- 1. Insert Equipment Types
+INSERT INTO EQUIPMENT_TYPE (TypeID, TypeName, StandardLoanDays) VALUES
+(1, 'Laptop', 7),
+(2, 'Projector', 3),
+(3, 'Camera', 5),
+(4, 'Drawing Tablet', 5),
+(5, 'Microphone', 2);
 
--- 2. Officers (IDs 1..5)
-INSERT INTO OFFICER (OfficerName, OfficerEmail) VALUES
-('Nurul Amin', 'namin@unimas.my'),
-('Kevin Teo', 'kteo@unimas.my'),
-('Sarah Lee', 'slee@unimas.my'),
-('Muthu Kumar', 'mkumar@unimas.my'),
-('Fatimah Zin', 'fzin@unimas.my');
+-- 2. Insert Officers
+INSERT INTO OFFICER (OfficerID, OfficerName, OfficerEmail) VALUES
+(1, 'Nurul Amin', 'namin@unimas.my'),
+(2, 'Kevin Teo', 'kteo@unimas.my'),
+(3, 'Sarah Lee', 'slee@unimas.my'),
+(4, 'Muthu Kumar', 'mkumar@unimas.my'),
+(5, 'Fatimah Zin', 'fzin@unimas.my');
 
--- 3. Borrowers (IDs 1..10)
-INSERT INTO BORROWER (BorrowerName, BorrowerEmail, BorrowerPhone, BorrowerType) VALUES
-('Ahmad Albab', 'ahmad@siswa.unimas.my', '012-3456789', 'Student'),
-('Siti Nurhaliza', 'siti@siswa.unimas.my', '013-4567890', 'Student'),
-('Chong Wei', 'chong@siswa.unimas.my', '014-5678901', 'Student'),
-('Dr. Azman', 'azman@unimas.my', '011-2233445', 'Staff'),
-('Prof. Raj', 'raj@unimas.my', '019-8877665', 'Staff'),
-('Ali bin Abu', 'ali@siswa.unimas.my', '011-1111111', 'Student'),
-('Muthasamy', 'muthasamy@siswa.unimas.my', '012-2222222', 'Student'),
-('Dr. Wong', 'wong@unimas.my', '013-3333333', 'Staff'),
-('Prof. Aminah', 'aminah@unimas.my', '014-4444444', 'Staff'),
-('Encik Rahmat', 'rahmat@unimas.my', '015-5555555', 'Staff');
+-- 3. Insert Borrowers (Supertype Table)
+INSERT INTO BORROWER (BorrowerID, BorrowerName, BorrowerEmail, BorrowerPhone, BorrowerType) VALUES
+(1, 'Ahmad Albab', 'ahmad@siswa.unimas.my', '012-3456789', 'Student'),
+(2, 'Siti Nurhaliza', 'siti@siswa.unimas.my', '013-4567890', 'Student'),
+(3, 'Chong Wei', 'chong@siswa.unimas.my', '014-5678901', 'Student'),
+(4, 'Dr. Azman', 'azman@unimas.my', '011-2233445', 'Staff'),
+(5, 'Prof. Raj', 'raj@unimas.my', '019-8877665', 'Staff'),
+(6, 'Ali bin Abu', 'ali@siswa.unimas.my', '011-1111111', 'Student'),
+(7, 'Muthasamy', 'muthasamy@siswa.unimas.my', '012-2222222', 'Student'),
+(8, 'Dr. Wong', 'wong@unimas.my', '013-3333333', 'Staff'),
+(9, 'Prof. Aminah', 'aminah@unimas.my', '014-4444444', 'Staff'),
+(10, 'Encik Rahmat', 'rahmat@unimas.my', '015-5555555', 'Staff');
 
--- 4. Student Subtypes (BorrowerIDs: 1, 2, 3, 6, 7)
+-- 4. Insert Student Details (Subtype)
 INSERT INTO STUDENT (BorrowerID, Programme, StudyYear) VALUES
 (1, 'Software Engineering', 2),
 (2, 'Network Computing', 1),
@@ -37,7 +37,7 @@ INSERT INTO STUDENT (BorrowerID, Programme, StudyYear) VALUES
 (6, 'Cognitive Science', 1),
 (7, 'Multimedia Design', 2);
 
--- 5. Staff Subtypes (BorrowerIDs: 4, 5, 8, 9, 10)
+-- 5. Insert Staff Details (Subtype)
 INSERT INTO STAFF (BorrowerID, Department, OfficeExtension) VALUES
 (4, 'FCSIT', 'Ext 101'),
 (5, 'FCSIT', 'Ext 202'),
@@ -45,32 +45,59 @@ INSERT INTO STAFF (BorrowerID, Department, OfficeExtension) VALUES
 (9, 'FCSIT', 'Ext 404'),
 (10, 'FCSIT', 'Ext 505');
 
--- 6. Equipment Items (IDs 1..6; E001, E004, E006 free for testing)
-INSERT INTO EQUIPMENT (SerialNumber, Model, ConditionStatus, TypeID) VALUES
-('SN-LPT-001', 'Acer Swift 3', 'Good', 1),
-('SN-PRJ-002', 'Epson EB-X41', 'Good', 2),
-('SN-CAM-003', 'Canon EOS 200D', 'Fair', 3),
-('SN-TAB-004', 'Wacom Intuos', 'Good', 4),
-('SN-MIC-005', 'Rode VideoMic', 'Excellent', 5),
-('SN-LPT-006', 'Lenovo ThinkPad L14', 'Good', 1);
+-- 6. Insert Equipment Items (availability derived from LOAN_DETAILS)
+INSERT INTO EQUIPMENT (EquipmentID, SerialNumber, Model, ConditionStatus, TypeID) VALUES
+(1, 'SN-LPT-001', 'Acer Swift 3', 'Good', 1),
+(2, 'SN-PRJ-002', 'Epson EB-X41', 'Good', 2),
+(3, 'SN-CAM-003', 'Canon EOS 200D', 'Fair', 3),
+(4, 'SN-TAB-004', 'Wacom Intuos', 'Good', 4),
+(5, 'SN-MIC-005', 'Rode VideoMic', 'Excellent', 5);
 
--- 7. Loans across Q1-Q4 2026 (IDs 1..7)
-INSERT INTO LOAN (LoanDate, BorrowerID, OfficerID) VALUES
-('2026-02-10', 1, 1), -- Loan 1 (Q1)
-('2026-05-14', 2, 2), -- Loan 2 (Q2)
-('2026-08-20', 4, 3), -- Loan 3 (Q3)
-('2026-10-04', 5, 4), -- Loan 4 (Q4)
-('2026-10-05', 3, 5), -- Loan 5 (Q4 - overdue)
-('2026-11-18', 6, 1), -- Loan 6 (Q4 - partial return, overdue item)
-('2026-12-01', 8, 2); -- Loan 7 (Q4 - active, not yet overdue)
+-- 7. Insert Loans (2025 & 2026, Q1-Q4, Student & Staff)
+INSERT INTO LOAN (LoanID, LoanDate, BorrowerID, OfficerID) VALUES
+-- 2025 Loans (Q1 - Q4)
+(1, '2025-01-15', 1, 1),
+(2, '2025-03-20', 4, 2),
+(3, '2025-04-10', 2, 3),
+(4, '2025-06-18', 5, 4),
+(5, '2025-07-22', 3, 5),
+(6, '2025-09-05', 8, 1),
+(7, '2025-10-12', 6, 2),
+(8, '2025-11-28', 9, 3),
 
--- 8. Loan Details (mix of returned, partial return, overdue, and active)
+-- 2026 Loans (Q1 - Q4)
+(9, '2026-01-10', 7, 4),
+(10, '2026-02-14', 10, 5),
+(11, '2026-04-05', 1, 1),
+(12, '2026-05-19', 4, 2),
+(13, '2026-07-08', 2, 3),
+(14, '2026-08-25', 5, 4),
+(15, '2026-10-02', 3, 1),
+(16, '2026-11-05', 6, 2),
+(17, '2026-12-01', 4, 3);
+
+-- 8. Insert Loan Details
 INSERT INTO LOAN_DETAILS (LoanID, EquipmentID, DueDate, ReturnDate, ReturnCondition) VALUES
-(1, 1, '2026-02-17', '2026-02-16', 'Good'),
-(2, 2, '2026-05-17', '2026-05-17', 'Good'),
-(3, 4, '2026-08-25', '2026-08-24', 'Good'),
-(4, 6, '2026-10-11', '2026-10-10', 'Good'),
-(5, 5, '2026-10-07', NULL, NULL),
-(6, 1, '2026-11-25', '2026-11-24', 'Good'),
-(6, 3, '2026-11-23', NULL, NULL),
-(7, 2, '2026-12-22', NULL, NULL);
+-- 2025 Returned Loans
+(1, 1, '2025-01-22', '2025-01-21', 'Good'),
+(2, 2, '2025-03-23', '2025-03-22', 'Good'),
+(3, 3, '2025-04-15', '2025-04-14', 'Good'),
+(4, 4, '2025-06-23', '2025-06-22', 'Good'),
+(5, 5, '2025-07-24', '2025-07-23', 'Excellent'),
+(6, 1, '2025-09-12', '2025-09-11', 'Good'),
+(7, 3, '2025-10-17', '2025-10-16', 'Good'),
+(8, 2, '2025-12-01', '2025-11-30', 'Good'),
+
+-- 2026 Returned Loans
+(9, 4, '2026-01-15', '2026-01-14', 'Good'),
+(10, 5, '2026-02-16', '2026-02-15', 'Excellent'),
+(11, 1, '2026-04-12', '2026-04-11', 'Good'),
+(12, 3, '2026-05-24', '2026-05-23', 'Good'),
+(13, 4, '2026-07-13', '2026-07-12', 'Good'),
+(14, 1, '2026-09-01', '2026-08-31', 'Good'),
+
+-- 2026 Active, Overdue, and Partial-Return Loans
+(15, 2, '2026-10-05', NULL, NULL),               -- Active (Equipment 2 unavailable)
+(16, 5, '2026-11-07', NULL, NULL),               -- Active & overdue (Equipment 5 unavailable)
+(17, 1, '2026-12-08', '2026-12-07', 'Good'),     -- Returned (Equipment 1 available again)
+(17, 4, '2026-12-06', NULL, NULL);               -- Active & overdue (Equipment 4 unavailable)

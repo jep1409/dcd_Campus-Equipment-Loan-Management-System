@@ -1,12 +1,13 @@
+DROP DATABASE IF EXISTS campus_loan_db;
 CREATE DATABASE campus_loan_db;
 USE campus_loan_db;
 
 CREATE TABLE BORROWER (
-    BorrowerID INT PRIMARY KEY,
-    BorrowerName VARCHAR(100),
-    BorrowerEmail VARCHAR(100),
+    BorrowerID INT AUTO_INCREMENT PRIMARY KEY,
+    BorrowerName VARCHAR(100) NOT NULL,
+    BorrowerEmail VARCHAR(100) UNIQUE,
     BorrowerPhone VARCHAR(20),
-    BorrowerType VARCHAR(10)
+    BorrowerType VARCHAR(10) CHECK (BorrowerType IN ('Student', 'Staff'))
 );
 
 CREATE TABLE STUDENT (
@@ -24,29 +25,31 @@ CREATE TABLE STAFF (
 );
 
 CREATE TABLE OFFICER (
-    OfficerID INT PRIMARY KEY,
-    OfficerName VARCHAR(100),
-    OfficerEmail VARCHAR(100)
+    OfficerID INT AUTO_INCREMENT PRIMARY KEY,
+    OfficerName VARCHAR(100) NOT NULL,
+    OfficerEmail VARCHAR(100) UNIQUE
 );
 
 CREATE TABLE EQUIPMENT_TYPE (
-    TypeID INT PRIMARY KEY,
-    TypeName VARCHAR(50),
-    StandardLoanDays INT
+    TypeID INT AUTO_INCREMENT PRIMARY KEY,
+    TypeName VARCHAR(50) NOT NULL,
+    StandardLoanDays INT NOT NULL
 );
 
 CREATE TABLE EQUIPMENT (
-    EquipmentID INT PRIMARY KEY,
-    SerialNumber VARCHAR(50),
+    EquipmentID INT AUTO_INCREMENT PRIMARY KEY,
+    SerialNumber VARCHAR(50) UNIQUE,
     Model VARCHAR(100),
     ConditionStatus VARCHAR(20),
+    AvailabilityStatus VARCHAR(20) DEFAULT 'Available'
+        CHECK (AvailabilityStatus IN ('Available', 'Unavailable')),
     TypeID INT,
     FOREIGN KEY (TypeID) REFERENCES EQUIPMENT_TYPE(TypeID)
 );
 
 CREATE TABLE LOAN (
-    LoanID INT PRIMARY KEY,
-    LoanDate DATE,
+    LoanID INT AUTO_INCREMENT PRIMARY KEY,
+    LoanDate DATE NOT NULL,
     BorrowerID INT,
     OfficerID INT,
     FOREIGN KEY (BorrowerID) REFERENCES BORROWER(BorrowerID),
@@ -56,7 +59,7 @@ CREATE TABLE LOAN (
 CREATE TABLE LOAN_DETAILS (
     LoanID INT,
     EquipmentID INT,
-    DueDate DATE,
+    DueDate DATE NOT NULL,
     ReturnDate DATE,
     ReturnCondition VARCHAR(20),
     PRIMARY KEY (LoanID, EquipmentID),
@@ -67,10 +70,17 @@ CREATE TABLE LOAN_DETAILS (
 CREATE TABLE EQUIPMENT_Hist (
     HistID INT AUTO_INCREMENT PRIMARY KEY,
     EquipmentID INT,
+    OldSerialNumber VARCHAR(50),
+    OldModel VARCHAR(100),
     OldConditionStatus VARCHAR(20),
+    OldAvailabilityStatus VARCHAR(20),
+    OldTypeID INT,
     ChangedAt DATETIME,
     FOREIGN KEY (EquipmentID) REFERENCES EQUIPMENT(EquipmentID)
 );
+
+CREATE INDEX idx_loan_date ON LOAN(LoanDate);
+CREATE INDEX idx_loan_details_return ON LOAN_DETAILS(ReturnDate, DueDate);
 
 SHOW TABLES;
 DESCRIBE EQUIPMENT;

@@ -2,7 +2,7 @@ CREATE DATABASE campus_loan_db;
 USE campus_loan_db;
 
 CREATE TABLE BORROWER (
-    BorrowerID VARCHAR(10) PRIMARY KEY,
+    BorrowerID INT PRIMARY KEY,
     BorrowerName VARCHAR(100),
     BorrowerEmail VARCHAR(100),
     BorrowerPhone VARCHAR(20),
@@ -10,52 +10,52 @@ CREATE TABLE BORROWER (
 );
 
 CREATE TABLE STUDENT (
-    BorrowerID VARCHAR(10) PRIMARY KEY,
+    BorrowerID INT PRIMARY KEY,
     Programme VARCHAR(100),
     StudyYear INT,
     FOREIGN KEY (BorrowerID) REFERENCES BORROWER(BorrowerID)
 );
 
 CREATE TABLE STAFF (
-    BorrowerID VARCHAR(10) PRIMARY KEY,
+    BorrowerID INT PRIMARY KEY,
     Department VARCHAR(100),
     OfficeExtension VARCHAR(20),
     FOREIGN KEY (BorrowerID) REFERENCES BORROWER(BorrowerID)
 );
 
 CREATE TABLE OFFICER (
-    OfficerID VARCHAR(10) PRIMARY KEY,
+    OfficerID INT PRIMARY KEY,
     OfficerName VARCHAR(100),
     OfficerEmail VARCHAR(100)
 );
 
 CREATE TABLE EQUIPMENT_TYPE (
-    TypeID VARCHAR(10) PRIMARY KEY,
+    TypeID INT PRIMARY KEY,
     TypeName VARCHAR(50),
     StandardLoanDays INT
 );
 
 CREATE TABLE EQUIPMENT (
-    EquipmentID VARCHAR(10) PRIMARY KEY,
+    EquipmentID INT PRIMARY KEY,
     SerialNumber VARCHAR(50),
     Model VARCHAR(100),
     ConditionStatus VARCHAR(20),
-    TypeID VARCHAR(10),
+    TypeID INT,
     FOREIGN KEY (TypeID) REFERENCES EQUIPMENT_TYPE(TypeID)
 );
 
 CREATE TABLE LOAN (
-    LoanID VARCHAR(10) PRIMARY KEY,
+    LoanID INT PRIMARY KEY,
     LoanDate DATE,
-    BorrowerID VARCHAR(10),
-    OfficerID VARCHAR(10),
+    BorrowerID INT,
+    OfficerID INT,
     FOREIGN KEY (BorrowerID) REFERENCES BORROWER(BorrowerID),
     FOREIGN KEY (OfficerID) REFERENCES OFFICER(OfficerID)
 );
 
 CREATE TABLE LOAN_DETAILS (
-    LoanID VARCHAR(10),
-    EquipmentID VARCHAR(10),
+    LoanID INT,
+    EquipmentID INT,
     DueDate DATE,
     ReturnDate DATE,
     ReturnCondition VARCHAR(20),
@@ -64,9 +64,9 @@ CREATE TABLE LOAN_DETAILS (
     FOREIGN KEY (EquipmentID) REFERENCES EQUIPMENT(EquipmentID)
 );
 
-CREATE TABLE EQUIPMENT_HIST (
-    HistID INT PRIMARY KEY,
-    EquipmentID VARCHAR(10),
+CREATE TABLE EQUIPMENT_Hist (
+    HistID INT AUTO_INCREMENT PRIMARY KEY,
+    EquipmentID INT,
     OldConditionStatus VARCHAR(20),
     ChangedAt DATETIME,
     FOREIGN KEY (EquipmentID) REFERENCES EQUIPMENT(EquipmentID)

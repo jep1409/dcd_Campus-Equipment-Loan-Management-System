@@ -1,6 +1,5 @@
 USE campus_loan_db;
 
--- 1. Insert Equipment Types
 INSERT INTO EQUIPMENT_TYPE (TypeID, TypeName, StandardLoanDays) VALUES
 (1, 'Laptop', 7),
 (2, 'Projector', 3),
@@ -8,7 +7,6 @@ INSERT INTO EQUIPMENT_TYPE (TypeID, TypeName, StandardLoanDays) VALUES
 (4, 'Drawing Tablet', 5),
 (5, 'Microphone', 2);
 
--- 2. Insert Officers
 INSERT INTO OFFICER (OfficerID, OfficerName, OfficerEmail) VALUES
 (1, 'Nurul Amin', 'namin@unimas.my'),
 (2, 'Kevin Teo', 'kteo@unimas.my'),
@@ -16,7 +14,6 @@ INSERT INTO OFFICER (OfficerID, OfficerName, OfficerEmail) VALUES
 (4, 'Muthu Kumar', 'mkumar@unimas.my'),
 (5, 'Fatimah Zin', 'fzin@unimas.my');
 
--- 3. Insert Borrowers (Supertype Table)
 INSERT INTO BORROWER (BorrowerID, BorrowerName, BorrowerEmail, BorrowerPhone, BorrowerType) VALUES
 (1, 'Ahmad Albab', 'ahmad@siswa.unimas.my', '012-3456789', 'Student'),
 (2, 'Siti Nurhaliza', 'siti@siswa.unimas.my', '013-4567890', 'Student'),
@@ -29,7 +26,6 @@ INSERT INTO BORROWER (BorrowerID, BorrowerName, BorrowerEmail, BorrowerPhone, Bo
 (9, 'Prof. Aminah', 'aminah@unimas.my', '014-4444444', 'Staff'),
 (10, 'Encik Rahmat', 'rahmat@unimas.my', '015-5555555', 'Staff');
 
--- 4. Insert Student Details (Subtype)
 INSERT INTO STUDENT (BorrowerID, Programme, StudyYear) VALUES
 (1, 'Software Engineering', 2),
 (2, 'Network Computing', 1),
@@ -37,7 +33,6 @@ INSERT INTO STUDENT (BorrowerID, Programme, StudyYear) VALUES
 (6, 'Cognitive Science', 1),
 (7, 'Multimedia Design', 2);
 
--- 5. Insert Staff Details (Subtype)
 INSERT INTO STAFF (BorrowerID, Department, OfficeExtension) VALUES
 (4, 'FCSIT', 'Ext 101'),
 (5, 'FCSIT', 'Ext 202'),
@@ -45,17 +40,17 @@ INSERT INTO STAFF (BorrowerID, Department, OfficeExtension) VALUES
 (9, 'FCSIT', 'Ext 404'),
 (10, 'FCSIT', 'Ext 505');
 
--- 6. Insert Equipment Items (availability derived from LOAN_DETAILS)
-INSERT INTO EQUIPMENT (EquipmentID, SerialNumber, Model, ConditionStatus, TypeID) VALUES
-(1, 'SN-LPT-001', 'Acer Swift 3', 'Good', 1),
-(2, 'SN-PRJ-002', 'Epson EB-X41', 'Good', 2),
-(3, 'SN-CAM-003', 'Canon EOS 200D', 'Fair', 3),
-(4, 'SN-TAB-004', 'Wacom Intuos', 'Good', 4),
-(5, 'SN-MIC-005', 'Rode VideoMic', 'Excellent', 5);
+INSERT INTO EQUIPMENT (EquipmentID, SerialNumber, Model, ConditionStatus, AvailabilityStatus, TypeID) VALUES
+(1, 'SN-LPT-001', 'Acer Swift 3', 'Good', 'Available', 1),
+(2, 'SN-PRJ-002', 'Epson EB-X41', 'Good', 'Unavailable', 2),
+(3, 'SN-CAM-003', 'Canon EOS 200D', 'Fair', 'Available', 3),
+(4, 'SN-TAB-004', 'Wacom Intuos', 'Good', 'Unavailable', 4),
+(5, 'SN-MIC-005', 'Rode VideoMic', 'Excellent', 'Unavailable', 5),
+(6, 'SN-LPT-006', 'Lenovo ThinkPad X1', 'Good', 'Unavailable', 1),
+(7, 'SN-CAM-007', 'Sony Alpha a6400', 'Excellent', 'Available', 3),
+(8, 'SN-PRJ-008', 'BenQ Portable Projector', 'Good', 'Available', 2);
 
--- 7. Insert Loans (2025 & 2026, Q1-Q4, Student & Staff)
 INSERT INTO LOAN (LoanID, LoanDate, BorrowerID, OfficerID) VALUES
--- 2025 Loans (Q1 - Q4)
 (1, '2025-01-15', 1, 1),
 (2, '2025-03-20', 4, 2),
 (3, '2025-04-10', 2, 3),
@@ -64,8 +59,6 @@ INSERT INTO LOAN (LoanID, LoanDate, BorrowerID, OfficerID) VALUES
 (6, '2025-09-05', 8, 1),
 (7, '2025-10-12', 6, 2),
 (8, '2025-11-28', 9, 3),
-
--- 2026 Loans (Q1 - Q4)
 (9, '2026-01-10', 7, 4),
 (10, '2026-02-14', 10, 5),
 (11, '2026-04-05', 1, 1),
@@ -74,11 +67,10 @@ INSERT INTO LOAN (LoanID, LoanDate, BorrowerID, OfficerID) VALUES
 (14, '2026-08-25', 5, 4),
 (15, '2026-10-02', 3, 1),
 (16, '2026-11-05', 6, 2),
-(17, '2026-12-01', 4, 3);
+(17, '2026-12-01', 4, 3),
+(18, '2026-12-18', 1, 2);
 
--- 8. Insert Loan Details
 INSERT INTO LOAN_DETAILS (LoanID, EquipmentID, DueDate, ReturnDate, ReturnCondition) VALUES
--- 2025 Returned Loans
 (1, 1, '2025-01-22', '2025-01-21', 'Good'),
 (2, 2, '2025-03-23', '2025-03-22', 'Good'),
 (3, 3, '2025-04-15', '2025-04-14', 'Good'),
@@ -87,17 +79,17 @@ INSERT INTO LOAN_DETAILS (LoanID, EquipmentID, DueDate, ReturnDate, ReturnCondit
 (6, 1, '2025-09-12', '2025-09-11', 'Good'),
 (7, 3, '2025-10-17', '2025-10-16', 'Good'),
 (8, 2, '2025-12-01', '2025-11-30', 'Good'),
-
--- 2026 Returned Loans
 (9, 4, '2026-01-15', '2026-01-14', 'Good'),
 (10, 5, '2026-02-16', '2026-02-15', 'Excellent'),
 (11, 1, '2026-04-12', '2026-04-11', 'Good'),
 (12, 3, '2026-05-24', '2026-05-23', 'Good'),
 (13, 4, '2026-07-13', '2026-07-12', 'Good'),
 (14, 1, '2026-09-01', '2026-08-31', 'Good'),
+(15, 2, '2026-10-05', NULL, NULL),
+(16, 5, '2026-11-07', NULL, NULL), 
+(17, 1, '2026-12-08', '2026-12-07', 'Good'),
+(17, 4, '2026-12-06', NULL, NULL),
+(18, 6, '2026-12-25', NULL, NULL);
 
--- 2026 Active, Overdue, and Partial-Return Loans
-(15, 2, '2026-10-05', NULL, NULL),               -- Active (Equipment 2 unavailable)
-(16, 5, '2026-11-07', NULL, NULL),               -- Active & overdue (Equipment 5 unavailable)
-(17, 1, '2026-12-08', '2026-12-07', 'Good'),     -- Returned (Equipment 1 available again)
-(17, 4, '2026-12-06', NULL, NULL);               -- Active & overdue (Equipment 4 unavailable)
+INSERT INTO EQUIPMENT_Hist (EquipmentID, OldSerialNumber, OldModel, OldConditionStatus, OldAvailabilityStatus, OldTypeID, ChangedAt) VALUES
+(3, 'SN-CAM-003', 'Canon EOS 200D', 'Good', 'Available', 3, '2026-05-23 14:30:00');

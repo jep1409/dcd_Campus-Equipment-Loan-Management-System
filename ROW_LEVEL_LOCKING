@@ -1,0 +1,71 @@
+-- ============================================================
+-- Section 2c(ii): Two-Session Row-Level Locking Simulation
+-- Scenario: Officer 1 (Session A) and Officer 2 (Session B)
+-- both attempt to loan EquipmentID = 8 (Available) concurrently
+-- to different borrowers (BorrowerID = 1 vs BorrowerID = 2).
+-- ============================================================
+
+-- [STEP 1] Session A (Officer 1): Start transaction and lock EquipmentID = 8
+USE campus_loan_db;
+SET AUTOCOMMIT = 0;
+SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+START TRANSACTION;
+
+SELECT EquipmentID, Model, AvailabilityStatus
+FROM EQUIPMENT
+WHERE EquipmentID = 8
+FOR UPDATE;
+
+
+-- [STEP 2] Session B (Officer 2): Start second independent transaction
+USE campus_loan_db;
+SET AUTOCOMMIT = 0;
+SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+START TRANSACTION;
+
+
+-- [STEP 3] Session B (Officer 2): Attempt to lock the same row (EquipmentID = 8)
+-- (Session B will WAIT here until Session A commits)
+SELECT EquipmentID, Model, AvailabilityStatus
+FROM EQUIPMENT
+WHERE EquipmentID = 8
+FOR UPDATE;
+
+
+-- [STEP 4] Session A (Officer 1): Equipment is Available -> issue Loan 21 to Borrower 1
+INSERT INTO LOAN (LoanID, LoanDate, BorrowerID, OfficerID)
+VALUES (21, '2026-12-20', 1, 1);
+
+INSERT INTO LOAN_DETAILS (LoanID, EquipmentID, DueDate, ReturnDate, ReturnCondition)
+VALUES (21, 8, '2026-12-23', NULL, NULL);
+
+UPDATE EQUIPMENT
+SET AvailabilityStatus = 'Unavailable'
+WHERE EquipmentID = 8;
+
+
+-- [STEP 5] Session A (Officer 1): Commit transaction and release row lock
+COMMIT;
+
+
+-- [STEP 6] Session B (Officer 2): Automatically resumes after Session A commits
+-- Observed result from Step 3 query: AvailabilityStatus is now 'Unavailable'
+
+
+-- [STEP 7] Session B (Officer 2): Verify active loan exists, reject Borrower 2's request, and rollback
+SELECT LoanID, EquipmentID, DueDate, ReturnDate
+FROM LOAN_DETAILS
+WHERE EquipmentID = 8 AND ReturnDate IS NULL;
+
+ROLLBACK;
+
+
+-- [STEP 8] Verification (Either Session): Confirm EquipmentID = 8 has ONLY ONE active loan
+SELECT e.EquipmentID, e.Model, e.AvailabilityStatus,
+       ld.LoanID, l.BorrowerID, l.OfficerID, ld.DueDate, ld.ReturnDate
+FROM EQUIPMENT e
+JOIN LOAN_DETAILS ld ON e.EquipmentID = ld.EquipmentID
+JOIN LOAN l ON ld.LoanID = l.LoanID
+WHERE e.EquipmentID = 8 AND ld.ReturnDate IS NULL;
+
+SET AUTOCOMMIT = 1;

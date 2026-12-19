@@ -1,1 +1,61 @@
+-- Section 2c(i) - Case A: Successful COMMIT (All items available)
+USE campus_loan_db;
+SET AUTOCOMMIT = 0;
 
+SELECT EquipmentID, Model, AvailabilityStatus
+FROM EQUIPMENT
+WHERE EquipmentID IN (1, 3);
+
+START TRANSACTION;
+INSERT INTO LOAN (LoanID, LoanDate, BorrowerID, OfficerID)
+VALUES (19, '2026-12-20', 2, 1);
+
+INSERT INTO LOAN_DETAILS (LoanID, EquipmentID, DueDate, ReturnDate, ReturnCondition)
+VALUES
+(19, 1, '2026-12-27', NULL, NULL),
+(19, 3, '2026-12-25', NULL, NULL);
+
+UPDATE EQUIPMENT
+SET AvailabilityStatus = 'Unavailable'
+WHERE EquipmentID IN (1, 3);
+
+COMMIT;
+
+SELECT * FROM LOAN WHERE LoanID = 19;
+SELECT * FROM LOAN_DETAILS WHERE LoanID = 19;
+SELECT EquipmentID, Model, AvailabilityStatus FROM EQUIPMENT WHERE EquipmentID IN (1, 3);
+
+--Section 2c(i) - Case B: Failed Attempt & ROLLBACK (1 available, 1 active loan)
+
+SELECT EquipmentID, Model, AvailabilityStatus
+FROM EQUIPMENT
+WHERE EquipmentID IN (7, 2);
+
+START TRANSACTION;
+
+INSERT INTO LOAN (LoanID, LoanDate, BorrowerID, OfficerID)
+VALUES (20, '2026-12-20', 7, 3);
+
+INSERT INTO LOAN_DETAILS (LoanID, EquipmentID, DueDate, ReturnDate, ReturnCondition)
+VALUES (20, 7, '2026-12-25', NULL, NULL);
+
+UPDATE EQUIPMENT
+SET AvailabilityStatus = 'Unavailable'
+WHERE EquipmentID = 7;
+
+SELECT e.EquipmentID, e.Model, e.AvailabilityStatus, ld.LoanID AS ActiveLoanID
+FROM EQUIPMENT e
+LEFT JOIN LOAN_DETAILS ld ON e.EquipmentID = ld.EquipmentID AND ld.ReturnDate IS NULL
+WHERE e.EquipmentID = 2;
+
+SELECT * FROM LOAN WHERE LoanID = 20;
+SELECT * FROM LOAN_DETAILS WHERE LoanID = 20;
+SELECT EquipmentID, Model, AvailabilityStatus FROM EQUIPMENT WHERE EquipmentID = 7;
+
+ROLLBACK;
+
+SELECT * FROM LOAN WHERE LoanID = 20;
+SELECT * FROM LOAN_DETAILS WHERE LoanID = 20;
+SELECT EquipmentID, Model, AvailabilityStatus FROM EQUIPMENT WHERE EquipmentID IN (7, 2);
+
+SET AUTOCOMMIT = 1;
